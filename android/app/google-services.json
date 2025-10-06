@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "270298528611",
+    "project_id": "habit-tracker-f3778",
+    "storage_bucket": "habit-tracker-f3778.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:270298528611:android:9e4e171ab91497f63f3156",
+        "android_client_info": {
+          "package_name": "com.example.health_tracker_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfFZrKdf37jt_tyUpCSeGDq7E6frwJcdM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
