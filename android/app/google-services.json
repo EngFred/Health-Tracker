@@ -1,26 +1,79 @@
 {
   "project_info": {
-    "project_number": "270298528611",
-    "project_id": "habit-tracker-f3778",
-    "storage_bucket": "habit-tracker-f3778.firebasestorage.app"
+    "project_number": "563494050329",
+    "project_id": "health-tracker-20bfe",
+    "storage_bucket": "health-tracker-20bfe.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:270298528611:android:9e4e171ab91497f63f3156",
+        "mobilesdk_app_id": "1:563494050329:android:32936b61b9cccb23b0a888",
         "android_client_info": {
           "package_name": "com.engfred.health_tracker_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "563494050329-nn0pr9in0r7v7m0gjk6u7a9cg4tacqmh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
-          "current_key": "AIzaSyBfFZrKdf37jt_tyUpCSeGDq7E6frwJcdM"
+          "current_key": "AIzaSyD7KMJg5Y3jZwULYW8JyUAgDj0DmaBepak"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "563494050329-nn0pr9in0r7v7m0gjk6u7a9cg4tacqmh.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "563494050329-p1b4e55fo1agqme774gohrii3n8ltggf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.engfred.healthtracker"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:563494050329:android:c88425c3d613dd6fb0a888",
+        "android_client_info": {
+          "package_name": "com.engfred.healthtracker"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "563494050329-nn0pr9in0r7v7m0gjk6u7a9cg4tacqmh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7KMJg5Y3jZwULYW8JyUAgDj0DmaBepak"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "563494050329-nn0pr9in0r7v7m0gjk6u7a9cg4tacqmh.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "563494050329-p1b4e55fo1agqme774gohrii3n8ltggf.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.engfred.healthtracker"
+              }
+            }
+          ]
         }
       }
     }

@@ -10,7 +10,7 @@ class AuthRepositoryImpl implements AuthRepository {
   final AuthRemoteDataSource remoteDataSource;
   final AuthLocalDataSource localDataSource;
 
-  AuthRepositoryImpl({
+  const AuthRepositoryImpl({
     required this.remoteDataSource,
     required this.localDataSource,
   });
@@ -30,6 +30,7 @@ class AuthRepositoryImpl implements AuthRepository {
     } on ServerFailure catch (e) {
       return Left(e);
     } catch (e) {
+      AppLogger.error('Unexpected sign in repo error: $e');
       return Left(ServerFailure(e.toString()));
     }
   }
@@ -51,13 +52,13 @@ class AuthRepositoryImpl implements AuthRepository {
     } on ServerFailure catch (e) {
       return Left(e);
     } catch (e) {
+      AppLogger.error('Unexpected sign up repo error: $e');
       return Left(ServerFailure(e.toString()));
     }
   }
 
   @override
   Future<Either<Failure, AppUser>> signInWithGoogle() async {
-    // No params, fine
     try {
       final remoteUser = await remoteDataSource.signInWithGoogle();
       await localDataSource.cacheUser(remoteUser);
@@ -65,35 +66,41 @@ class AuthRepositoryImpl implements AuthRepository {
     } on ServerFailure catch (e) {
       return Left(e);
     } catch (e) {
+      AppLogger.error('Unexpected Google sign in repo error: $e');
       return Left(ServerFailure(e.toString()));
     }
   }
 
   @override
   Future<Either<Failure, AppUser?>> getCurrentUser() async {
-    // Local fallback for offline
+    // Prioritize local for offline
     final localUser = localDataSource.getCachedUser();
     if (localUser != null) {
       try {
         final remoteUser = await remoteDataSource.getCurrentUser();
         if (remoteUser != null) {
-          await localDataSource.cacheUser(remoteUser);
+          await localDataSource.cacheUser(remoteUser); // Sync
           return Right(remoteUser.toEntity());
         }
+        AppLogger.info('Using cached user (remote unavailable)');
         return Right(localUser.toEntity());
       } catch (e) {
-        AppLogger.warning('Remote sync failed, using local');
+        AppLogger.warning('Remote sync failed, using local: $e');
         return Right(localUser.toEntity());
       }
     }
 
+    // No local, try remote
     try {
       final remoteUser = await remoteDataSource.getCurrentUser();
       if (remoteUser != null) {
         await localDataSource.cacheUser(remoteUser);
       }
       return Right(remoteUser?.toEntity());
+    } on ServerFailure catch (e) {
+      return Left(e);
     } catch (e) {
+      AppLogger.error('Unexpected getCurrentUser error: $e');
       return Left(CacheFailure(e.toString()));
     }
   }
@@ -104,7 +111,10 @@ class AuthRepositoryImpl implements AuthRepository {
       await remoteDataSource.signOut();
       await localDataSource.clearCachedUser();
       return const Right(null);
+    } on ServerFailure catch (e) {
+      return Left(e);
     } catch (e) {
+      AppLogger.error('Unexpected sign out repo error: $e');
       return Left(ServerFailure(e.toString()));
     }
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:health_tracker_app/features/auth/presentation/providers/auth_providers.dart';
 import 'package:health_tracker_app/features/auth/presentation/screens/login_screen.dart';
@@ -9,7 +10,7 @@ import 'package:health_tracker_app/features/tracking/presentation/screens/tracki
 import 'package:health_tracker_app/features/settings/presentation/screens/settings_screen.dart';
 import 'package:health_tracker_app/shared/models/app_user.dart';
 import '../constants/app_constants.dart';
-import 'routes.dart';
+import 'routes.dart'; // Centralized routes
 
 // Dedicated notifier for auth changes (avoids reentrant notify in listen)
 class AuthChangeNotifier extends ChangeNotifier {
@@ -41,28 +42,42 @@ final goRouterProvider = Provider<GoRouter>((ref) {
   final authNotifier = ref.watch(authChangeNotifierProvider);
   return GoRouter(
     initialLocation: AppRoutes.splash,
-    debugLogDiagnostics: true, // Logs for dev
+    debugLogDiagnostics: kDebugMode, // Conditional for prod
     refreshListenable: authNotifier, // Reactive to auth changes
     redirect: (context, state) {
-      // Auth guard: Redirect unauth to /auth/login
-      final user = authNotifier.user; // Access via notifier (no ref needed)
+      // Auth guard: Redirect unauth to /auth/login, but allow auth routes
+      final user = authNotifier.user;
       final isAuth = user != null;
-      if (!isAuth &&
-          !state.uri.toString().startsWith(AppRoutes.login.split('/')[0])) {
+      final isAuthRoute = state.uri.toString().startsWith('/auth');
+      if (!isAuth && !isAuthRoute) {
         return AppRoutes.login;
+      }
+      if (isAuth && isAuthRoute) {
+        return AppRoutes.dashboard;
       }
       return null;
     },
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('Error')),
-      body: Center(child: Text('Page not found: ${state.error}')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('Page not found: ${state.error}'),
+            ElevatedButton(
+              onPressed: () => context.go(AppRoutes.splash),
+              child: const Text('Go Home'),
+            ),
+          ],
+        ),
+      ),
     ),
     routes: [
       // Splash/Onboarding (initial route)
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) => const SplashScreen(),
-        pageBuilder: (context, state) => CustomTransitionPage(
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
           key: state.pageKey,
           child: const SplashScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) =>
@@ -74,7 +89,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.login,
         name: 'login',
         builder: (context, state) => const LoginScreen(),
-        pageBuilder: (context, state) => CustomTransitionPage(
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
           key: state.pageKey,
           child: const LoginScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) =>
@@ -97,7 +112,7 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         path: AppRoutes.signup,
         name: 'signup',
         builder: (context, state) => const SignupScreen(),
-        pageBuilder: (context, state) => CustomTransitionPage(
+        pageBuilder: (context, state) => CustomTransitionPage<void>(
           key: state.pageKey,
           child: const SignupScreen(),
           transitionsBuilder: (context, animation, secondaryAnimation, child) =>
@@ -127,6 +142,13 @@ final goRouterProvider = Provider<GoRouter>((ref) {
                 path: AppRoutes.dashboard,
                 name: 'dashboard',
                 builder: (context, state) => const DashboardScreen(),
+                pageBuilder: (context, state) => CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  child: const DashboardScreen(),
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) =>
+                          FadeTransition(opacity: animation, child: child),
+                ),
               ),
             ],
           ),
@@ -135,8 +157,26 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.tracking,
                 name: 'tracking',
-                builder: (context, state) =>
-                    const TrackingScreen(), // Placeholder
+                builder: (context, state) => const TrackingScreen(),
+                pageBuilder: (context, state) => CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  child: const TrackingScreen(),
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) =>
+                          SlideTransition(
+                            position:
+                                Tween<Offset>(
+                                  begin: const Offset(0.0, 1.0),
+                                  end: Offset.zero,
+                                ).animate(
+                                  CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeInOut,
+                                  ),
+                                ),
+                            child: child,
+                          ),
+                ),
               ),
             ],
           ),
@@ -145,8 +185,26 @@ final goRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: AppRoutes.settings,
                 name: 'settings',
-                builder: (context, state) =>
-                    const SettingsScreen(), // Placeholder
+                builder: (context, state) => const SettingsScreen(),
+                pageBuilder: (context, state) => CustomTransitionPage<void>(
+                  key: state.pageKey,
+                  child: const SettingsScreen(),
+                  transitionsBuilder:
+                      (context, animation, secondaryAnimation, child) =>
+                          SlideTransition(
+                            position:
+                                Tween<Offset>(
+                                  begin: const Offset(0.0, 1.0),
+                                  end: Offset.zero,
+                                ).animate(
+                                  CurvedAnimation(
+                                    parent: animation,
+                                    curve: Curves.easeInOut,
+                                  ),
+                                ),
+                            child: child,
+                          ),
+                ),
               ),
             ],
           ),
@@ -179,14 +237,14 @@ class _SplashState extends ConsumerState<SplashScreen>
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(_controller);
     _controller.forward();
 
-    // Load auth and redirect
-    Future.delayed(AppConstants.mediumAnimation, () {
+    // Load auth and redirect (longer delay for smoother UI)
+    Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
         final user = ref.read(authUserProvider);
         if (user != null) {
-          context.go(AppRoutes.dashboard);
+          if (mounted) context.go(AppRoutes.dashboard);
         } else {
-          context.go(AppRoutes.login);
+          if (mounted) context.go(AppRoutes.login);
         }
       }
     });
@@ -238,6 +296,7 @@ class DashboardShell extends StatelessWidget {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: BottomNavigationBar(
+        type: BottomNavigationBarType.fixed,
         currentIndex: navigationShell.currentIndex,
         onTap: navigationShell.goBranch,
         items: const [

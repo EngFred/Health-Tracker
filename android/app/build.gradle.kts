@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.engfred.health_tracker_app"
+    namespace = "com.engfred.healthtracker"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "27.0.12077973"
 
@@ -24,7 +24,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.engfred.health_tracker_app"
+        applicationId = "com.engfred.healthtracker"
         minSdk = flutter.minSdkVersion  // Override Flutter's default to meet Firebase requirements
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode

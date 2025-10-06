@@ -8,7 +8,6 @@ extension DateTimeStartOfDay on DateTime {
 }
 
 class DashboardLocalDataSource {
-  static const String _summaryKey = 'daily_summary';
   late Box _box;
 
   Future<void> init() async {

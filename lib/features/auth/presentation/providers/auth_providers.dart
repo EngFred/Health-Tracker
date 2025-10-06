@@ -12,13 +12,12 @@ import '../../domain/usecases/sign_out_usecase.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'package:health_tracker_app/shared/models/app_user.dart';
 
-// Datasources
+// Datasources (will be overridden in main.dart)
 final authRemoteDataSourceProvider = Provider<AuthRemoteDataSource>(
   (ref) => AuthRemoteDataSource(),
 );
 final authLocalDataSourceProvider = Provider<AuthLocalDataSource>(
-  (ref) =>
-      AuthLocalDataSource(), // Direct instantiation (init() should be called at app startup, e.g., in main.dart)
+  (ref) => AuthLocalDataSource(),
 );
 
 // Repo
@@ -44,19 +43,27 @@ final signOutUseCaseProvider = Provider<SignOutUseCase>(
 
 // State
 class AuthState extends Equatable {
-  final AppUser? user; // Changed to AppUser
+  final AppUser? user;
   final bool isLoading;
   final String? error;
 
-  const AuthState({this.user, this.isLoading = false, this.error});
+  const AuthState({
+    this.user,
+    this.isLoading = false,
+    this.error,
+  });
 
-  AuthState copyWith({AppUser? user, bool? isLoading, String? error}) =>
-      AuthState(
-        // AppUser in copyWith
-        user: user ?? this.user,
-        isLoading: isLoading ?? this.isLoading,
-        error: error ?? this.error,
-      );
+  AuthState copyWith({
+    AppUser? user,
+    bool? isLoading,
+    String? error,
+  }) {
+    return AuthState(
+      user: user ?? this.user,
+      isLoading: isLoading ?? this.isLoading,
+      error: error ?? this.error,
+    );
+  }
 
   @override
   List<Object?> get props => [user, isLoading, error];
@@ -68,30 +75,54 @@ class AuthNotifier extends StateNotifier<AuthState> {
   final SignUpUseCase _signUp;
   final SignOutUseCase _signOut;
 
-  AuthNotifier(this._getCurrentUser, this._signIn, this._signUp, this._signOut)
-    : super(const AuthState()) {
+  AuthNotifier(
+    this._getCurrentUser,
+    this._signIn,
+    this._signUp,
+    this._signOut,
+  ) : super(const AuthState()) {
     _loadInitialUser();
   }
 
   Future<void> _loadInitialUser() async {
-    state = state.copyWith(isLoading: true);
-    final result = await _getCurrentUser();
-    result.fold(
-      (failure) =>
-          state = state.copyWith(error: failure.message), // Now accessible
-      (user) => state = state.copyWith(user: user), // AppUser assigns fine
-    );
-    state = state.copyWith(isLoading: false);
+    try {
+      state = state.copyWith(isLoading: true);
+      final result = await _getCurrentUser();
+      result.fold(
+        (failure) {
+          AppLogger.warning('Initial user load failed: ${failure.message}');
+          state = state.copyWith(error: failure.message);
+        },
+        (user) {
+          state = state.copyWith(user: user, error: null);
+          AppLogger.info('Initial user loaded: ${user?.id}');
+        },
+      );
+    } catch (e) {
+      AppLogger.error('Unexpected error in _loadInitialUser: $e');
+      state = state.copyWith(error: e.toString());
+    } finally {
+      state = state.copyWith(isLoading: false);
+    }
   }
 
   Future<void> signIn({required String email, required String password}) async {
-    state = state.copyWith(isLoading: true, error: null);
-    final result = await _signIn(email: email, password: password);
-    result.fold(
-      (failure) => state = state.copyWith(error: failure.message),
-      (user) => state = state.copyWith(user: user, error: null), // AppUser
-    );
-    state = state.copyWith(isLoading: false);
+    try {
+      state = state.copyWith(isLoading: true, error: null);
+      final result = await _signIn(email: email, password: password);
+      result.fold(
+        (failure) => state = state.copyWith(error: failure.message),
+        (user) {
+          state = state.copyWith(user: user, error: null);
+          AppLogger.info('Sign in successful: ${user.id}');
+        },
+      );
+    } catch (e) {
+      AppLogger.error('Unexpected sign in error: $e');
+      state = state.copyWith(error: e.toString());
+    } finally {
+      state = state.copyWith(isLoading: false);
+    }
   }
 
   Future<void> signUp({
@@ -99,35 +130,51 @@ class AuthNotifier extends StateNotifier<AuthState> {
     required String password,
     String? displayName,
   }) async {
-    state = state.copyWith(isLoading: true, error: null);
-    final result = await _signUp(
-      email: email,
-      password: password,
-      displayName: displayName,
-    );
-    result.fold(
-      (failure) => state = state.copyWith(error: failure.message),
-      (user) => state = state.copyWith(user: user, error: null), // AppUser
-    );
-    state = state.copyWith(isLoading: false);
+    try {
+      state = state.copyWith(isLoading: true, error: null);
+      final result = await _signUp(
+        email: email,
+        password: password,
+        displayName: displayName,
+      );
+      result.fold(
+        (failure) => state = state.copyWith(error: failure.message),
+        (user) {
+          state = state.copyWith(user: user, error: null);
+          AppLogger.info('Sign up successful: ${user.id}');
+        },
+      );
+    } catch (e) {
+      AppLogger.error('Unexpected sign up error: $e');
+      state = state.copyWith(error: e.toString());
+    } finally {
+      state = state.copyWith(isLoading: false);
+    }
   }
 
   Future<void> signOut() async {
-    state = state.copyWith(isLoading: true);
-    final result = await _signOut();
-    result.fold(
-      (failure) => AppLogger.error(
-        'Sign out failed: ${failure.message}',
-      ), // Now accessible
-      (_) => state = state.copyWith(user: null),
-    );
-    state = state.copyWith(isLoading: false);
+    try {
+      state = state.copyWith(isLoading: true);
+      final result = await _signOut();
+      result.fold(
+        (failure) {
+          AppLogger.error('Sign out failed: ${failure.message}');
+          // Don't change state on failure, let user retry
+        },
+        (_) {
+          state = state.copyWith(user: null, error: null);
+          AppLogger.info('Sign out successful');
+        },
+      );
+    } catch (e) {
+      AppLogger.error('Unexpected sign out error: $e');
+    } finally {
+      state = state.copyWith(isLoading: false);
+    }
   }
 }
 
-final authNotifierProvider = StateNotifierProvider<AuthNotifier, AuthState>((
-  ref,
-) {
+final authNotifierProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   final getCurrentUser = ref.watch(getCurrentUserUseCaseProvider);
   final signIn = ref.watch(signInUseCaseProvider);
   final signUp = ref.watch(signUpUseCaseProvider);
@@ -135,7 +182,6 @@ final authNotifierProvider = StateNotifierProvider<AuthNotifier, AuthState>((
   return AuthNotifier(getCurrentUser, signIn, signUp, signOut);
 });
 
-final authUserProvider = Provider<AppUser?>(
-  // Changed to AppUser
-  (ref) => ref.watch(authNotifierProvider).user,
-);
+final authUserProvider = Provider<AppUser?>((ref) {
+  return ref.watch(authNotifierProvider).user;
+});

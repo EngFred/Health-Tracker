@@ -1,4 +1,4 @@
-package com.engfred.health_tracker_app
+package com.engfred.healthtracker
 
 import io.flutter.embedding.android.FlutterActivity
 

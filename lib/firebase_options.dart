@@ -41,48 +41,50 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyAMhT9r7WzCGzrRCmZVqjg6_dwnVmH8SPU',
-    appId: '1:270298528611:web:cf3b95cc7b5188d63f3156',
-    messagingSenderId: '270298528611',
-    projectId: 'habit-tracker-f3778',
-    authDomain: 'habit-tracker-f3778.firebaseapp.com',
-    storageBucket: 'habit-tracker-f3778.firebasestorage.app',
-    measurementId: 'G-MFXFFPDZKX',
+    apiKey: 'AIzaSyBtJpHbcPMmY6ehYrHTNVOD_GTbroMjnu4',
+    appId: '1:563494050329:web:472985b5a16b0454b0a888',
+    messagingSenderId: '563494050329',
+    projectId: 'health-tracker-20bfe',
+    authDomain: 'health-tracker-20bfe.firebaseapp.com',
+    storageBucket: 'health-tracker-20bfe.firebasestorage.app',
+    measurementId: 'G-E914NWCCYX',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBfFZrKdf37jt_tyUpCSeGDq7E6frwJcdM',
-    appId: '1:270298528611:android:9e4e171ab91497f63f3156',
-    messagingSenderId: '270298528611',
-    projectId: 'habit-tracker-f3778',
-    storageBucket: 'habit-tracker-f3778.firebasestorage.app',
+    apiKey: 'AIzaSyD7KMJg5Y3jZwULYW8JyUAgDj0DmaBepak',
+    appId: '1:563494050329:android:c88425c3d613dd6fb0a888',
+    messagingSenderId: '563494050329',
+    projectId: 'health-tracker-20bfe',
+    storageBucket: 'health-tracker-20bfe.firebasestorage.app',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCn1EtQhi9cNqtGtD1sAgzoQKjo0zcYXoQ',
-    appId: '1:270298528611:ios:54ddfb5d02fdb4953f3156',
-    messagingSenderId: '270298528611',
-    projectId: 'habit-tracker-f3778',
-    storageBucket: 'habit-tracker-f3778.firebasestorage.app',
-    iosBundleId: 'com.example.healthTrackerApp',
+    apiKey: 'AIzaSyCb556cyfo9kozltIpWkJ2f5IopN99Cm0Y',
+    appId: '1:563494050329:ios:7c72abb587fd4a4db0a888',
+    messagingSenderId: '563494050329',
+    projectId: 'health-tracker-20bfe',
+    storageBucket: 'health-tracker-20bfe.firebasestorage.app',
+    iosClientId: '563494050329-p1b4e55fo1agqme774gohrii3n8ltggf.apps.googleusercontent.com',
+    iosBundleId: 'com.engfred.healthtracker',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
-    apiKey: 'AIzaSyCn1EtQhi9cNqtGtD1sAgzoQKjo0zcYXoQ',
-    appId: '1:270298528611:ios:54ddfb5d02fdb4953f3156',
-    messagingSenderId: '270298528611',
-    projectId: 'habit-tracker-f3778',
-    storageBucket: 'habit-tracker-f3778.firebasestorage.app',
+    apiKey: 'AIzaSyCb556cyfo9kozltIpWkJ2f5IopN99Cm0Y',
+    appId: '1:563494050329:ios:91b9e1ee6ba7f339b0a888',
+    messagingSenderId: '563494050329',
+    projectId: 'health-tracker-20bfe',
+    storageBucket: 'health-tracker-20bfe.firebasestorage.app',
+    iosClientId: '563494050329-vvedodgq48i9fp2eulk6urp139ck4d1n.apps.googleusercontent.com',
     iosBundleId: 'com.example.healthTrackerApp',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyAMhT9r7WzCGzrRCmZVqjg6_dwnVmH8SPU',
-    appId: '1:270298528611:web:890884e41e39ffc73f3156',
-    messagingSenderId: '270298528611',
-    projectId: 'habit-tracker-f3778',
-    authDomain: 'habit-tracker-f3778.firebaseapp.com',
-    storageBucket: 'habit-tracker-f3778.firebasestorage.app',
-    measurementId: 'G-VBJM2X1L7K',
+    apiKey: 'AIzaSyBtJpHbcPMmY6ehYrHTNVOD_GTbroMjnu4',
+    appId: '1:563494050329:web:741d365628998b2eb0a888',
+    messagingSenderId: '563494050329',
+    projectId: 'health-tracker-20bfe',
+    authDomain: 'health-tracker-20bfe.firebaseapp.com',
+    storageBucket: 'health-tracker-20bfe.firebasestorage.app',
+    measurementId: 'G-PXL1T4Y5Z6',
   );
 }
