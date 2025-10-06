@@ -25,7 +25,7 @@ android {
 
     defaultConfig {
         applicationId = "com.engfred.health_tracker_app"
-        minSdk = 23  // Override Flutter's default to meet Firebase requirements
+        minSdk = flutter.minSdkVersion  // Override Flutter's default to meet Firebase requirements
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
